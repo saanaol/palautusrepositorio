@@ -1,0 +1,4 @@
+- Copilot päätyi toimivaan, mutta kuitenkin suhteellisen yksinkertaiseen ratkaisuun, mutta myös käytetty Issue-prompti oli suppeahko
+- Testaamalla sovelluksen toimintaa ja katselmoimalla tiedostojen koodin (erityisesti tehdyt muutokset ja lisäykset)
+- Agentti teki hyviä toimintoja tarkastavia testejä, testikattavuus oli muutosten jälkeen 93%
+- Agentin tekemä koodi oli yleisesti selkeää
