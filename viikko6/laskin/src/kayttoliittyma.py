@@ -1,7 +1,6 @@
 from enum import Enum
 from tkinter import ttk, constants, StringVar
-
-from komennot import Summa, Erotus, Nollaus, Kumoa
+from komennot import Summa, Erotus, Nollaus
 
 
 class Komento(Enum):
@@ -15,12 +14,12 @@ class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+        self._edellinen_komento = None
 
         self._komennot = {
             Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
             Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
-            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
-            Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote)
+            Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote)
         }
 
     def kaynnista(self):
@@ -67,10 +66,24 @@ class Kayttoliittyma:
         return self._syote_kentta.get()
 
     def _suorita_komento(self, komento):
-        komento_olio = self._komennot[komento]
-        komento_olio.suorita()
+        if komento == Komento.KUMOA:
+            if self._edellinen_komento is None:
+                return
 
-        self._kumoa_painike["state"] = constants.NORMAL
+            self._edellinen_komento.kumoa()
+            self._edellinen_komento = None
+        else:
+            komento_olio = self._komennot[komento]
+            komento_olio.suorita()
+            self._edellinen_komento = komento_olio
+
+        self._paivita_naytto()
+
+    def _paivita_naytto(self):
+        if self._edellinen_komento is None:
+            self._kumoa_painike["state"] = constants.DISABLED
+        else:
+            self._kumoa_painike["state"] = constants.NORMAL
 
         if self._sovelluslogiikka.arvo() == 0:
             self._nollaus_painike["state"] = constants.DISABLED
