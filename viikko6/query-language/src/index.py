@@ -1,44 +1,36 @@
 from statistics import Statistics
 from player_reader import PlayerReader
-from matchers import All, And, HasAtLeast, HasFewerThan, Not, PlaysIn
+from matchers import All, And, HasAtLeast, HasFewerThan, Not, PlaysIn, Or
 
 def main():
     url = "https://studies.cs.helsinki.fi/nhlstats/2024-25/players.txt"
     reader = PlayerReader(url)
     stats = Statistics(reader)
 
-    matcher_with_not = And(
-        Not(HasAtLeast(2, "goals")),
-        PlaysIn("NYR")
+    matcher = Or(
+        HasAtLeast(45, "goals"),
+        HasAtLeast(70, "assists")
     )
 
-    players_with_not = stats.matches(matcher_with_not)
+    print("At least 45 goals or 70 assists:")
 
-    print("NYR players with fewer than two goals:")
-
-    for player in players_with_not:
+    for player in stats.matches(matcher):
         print(player)
 
-    matcher_with_fewer_than = And(
-        HasFewerThan(2, "goals"),
-        PlaysIn("NYR")
-    )
-
-    players_with_fewer_than = stats.matches(matcher_with_fewer_than)
-
-    assert (
-        [player.name for player in players_with_not]
-        == [player.name for player in players_with_fewer_than]
+    matcher = And(
+        HasAtLeast(70, "points"),
+        Or(
+            PlaysIn("COL"),
+            PlaysIn("FLA"),
+            PlaysIn("BOS")
+        )
     )
 
     print()
-    print("Both queries returned the same players.")
+    print("At least 70 points and team COL, FLA or BOS:")
 
-    filtered_with_all = stats.matches(All())
-
-    print()
-    print("Number of all players:")
-    print(len(filtered_with_all))
+    for player in stats.matches(matcher):
+        print(player)
 
 if __name__ == "__main__":
     main()
